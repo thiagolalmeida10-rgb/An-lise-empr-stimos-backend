@@ -1,19 +1,11 @@
-const express = require("express")
+const app = require("./app")
 const sequelize = require("./config/database")
 
-const clienteRoutes = require("./routes/clienteRoutes")
-const customerLoanRoutes = require("./routes/customerLoanRoutes")
-
-const app = express()
+require("./models")
 
 const PORT = 3000
 
-app.use(express.json())
-
-app.use("/cliente", clienteRoutes)
-app.use("/cliente-emprestimos", customerLoanRoutes)
-
-async function startServer(params) {
+async function startServer() {
     try {
         await sequelize.authenticate()
         console.log("Banco conectado com sucesso!")
@@ -21,7 +13,7 @@ async function startServer(params) {
         await sequelize.sync()
         console.log("Tabelas sincronizadas com sucesso!")
 
-        app.listen(PORT, ()=>{
+        app.listen(PORT, () => {
             console.log(`Servidor rodando na porta ${PORT}.`)
         })
     } catch (error) {

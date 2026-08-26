@@ -1,23 +1,23 @@
-const Customer = require("../models/Cliente")
-const CustomerLoan = require("../models/ClienteEmprestimo")
+const Cliente = require("../models/Cliente")
+const ClienteEmprestimo  = require("../models/ClienteEmprestimo")
 
-async function createCustomerLoan(req,res) {
+async function createClienteEmprestimo(req,res) {
     try {
-        const { customerId, amount} = req.body
+        const { clientId, amount} = req.body
 
-        const customer = await Customer.findByPk(customerId)
+        const cliente = await Cliente.findByPk(clientId)
 
-        if(!customer){
+        if(!cliente){
             return res.status(404).json({
                 mensagem: "Cliente não encontrado!"
             })
         }
 
-        const renda = Number(customer.renda)
-        const idade = Number(customer.idade)
-        const estado = customer.estado?.toUpperCase()
+        const renda = Number(cliente.renda)
+        const idade = Number(cliente.idade)
+        const estado = cliente.estado?.toUpperCase()
 
-        const elegivelParaEmprestimoPessoal = 
+        const elegivelPessoal = 
             renda <= 3000 ||
             (
                 renda > 3000 &&
@@ -26,9 +26,9 @@ async function createCustomerLoan(req,res) {
                 estado === "SP"
             )
 
-        if(elegivelParaEmprestimoPessoal){
-            const loan = await CustomerLoan.create({
-                clientId: customerId,
+        if(elegivelPessoal){
+            const loan = await ClienteEmprestimo.create({
+                clientId: clientId,
                 quantia: amount,
                 taxaDeJuro: 0.04,
                 tipo: "PESSOAL"
@@ -37,15 +37,15 @@ async function createCustomerLoan(req,res) {
             return res.status(201).json(loan)
         }
 
-        const elegivelEmprestimoComGarantido = 
+        const elegivelGarantido = 
                 renda > 3000 &&
                 renda <= 5000 &&
                 idade < 30 &&
                 estado === "SP"
             
-        if(elegivelEmprestimoComGarantido){
-            const loan = await CustomerLoan.create({
-                clientId: customerId,
+        if(elegivelGarantido){
+            const loan = await ClienteEmprestimo.create({
+                clientId: clientId,
                 quantia: amount,
                 taxaDeJuro: 0.03,
                 tipo: "GARANTIA"
@@ -54,11 +54,11 @@ async function createCustomerLoan(req,res) {
             return res.status(201).json(loan)
         }
 
-        const elegivelEmprestimoConsignado = renda >= 5000
+        const elegivelConsignado = renda >= 5000
 
-        if(elegivelEmprestimoConsignado){
-            const loan = await CustomerLoan.create({
-                clientId: customerId,
+        if(elegivelConsignado){
+            const loan = await ClienteEmprestimo.create({
+                clientId: clientId,
                 quantia: amount,
                 taxaDeJuro: 0.02,
                 tipo: "CONSIGNADO"
@@ -80,5 +80,5 @@ async function createCustomerLoan(req,res) {
 }
 
 module.exports = {
-    createCustomerLoan
+    createClienteEmprestimo
 }

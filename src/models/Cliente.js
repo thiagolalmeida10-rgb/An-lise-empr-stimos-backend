@@ -7,15 +7,15 @@ const Cliente = sequelize.define("Cliente", {
         allowNull: false
     },
 
+    idade: {
+        type: DataTypes.INTEGER,
+        allowNull: false
+    },
+
     cpf: {
         type: DataTypes.STRING(11),
         allowNull: false,
         unique: true
-    },
-    
-    idade: {
-        type: DataTypes.INTEGER,
-        allowNull: false
     },
 
     renda: {

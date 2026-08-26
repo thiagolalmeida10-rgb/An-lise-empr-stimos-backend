@@ -2,9 +2,9 @@ const express = require("express")
 const router = express.Router()
 
 const {
-    createCustomerLoan
+    createClienteEmprestimo
 } = require("../controllers/clienteEmprestimoController")
 
-router.post("/", createCustomerLoan)
+router.post("/", createClienteEmprestimo)
 
 module.exports = router
