@@ -17,13 +17,30 @@ async function createClienteEmprestimo(req,res) {
         const idade = Number(cliente.idade)
         const estado = cliente.estado?.toUpperCase()
 
+        const elegivelGarantido = 
+            renda > 3000 &&
+            renda <= 5000 &&
+            idade < 30 &&
+            estado === ""
+            
+        if(elegivelGarantido){
+            const loan = await ClienteEmprestimo.create({
+                clientId: clientId,
+                quantia: amount,
+                taxaDeJuro: 0.03,
+                tipo: "GARANTIA"
+            })
+
+            return res.status(201).json(loan)
+        }
+
         const elegivelPessoal = 
             renda <= 3000 ||
             (
                 renda > 3000 &&
                 renda <= 5000 &&
                 idade < 30 &&
-                estado === "SP"
+                estado === ""
             )
 
         if(elegivelPessoal){
@@ -32,23 +49,6 @@ async function createClienteEmprestimo(req,res) {
                 quantia: amount,
                 taxaDeJuro: 0.04,
                 tipo: "PESSOAL"
-            })
-
-            return res.status(201).json(loan)
-        }
-
-        const elegivelGarantido = 
-                renda > 3000 &&
-                renda <= 5000 &&
-                idade < 30 &&
-                estado === "SP"
-            
-        if(elegivelGarantido){
-            const loan = await ClienteEmprestimo.create({
-                clientId: clientId,
-                quantia: amount,
-                taxaDeJuro: 0.03,
-                tipo: "GARANTIA"
             })
 
             return res.status(201).json(loan)
