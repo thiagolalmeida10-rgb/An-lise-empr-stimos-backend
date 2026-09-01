@@ -1,7 +1,41 @@
 const Cliente = require("../models/Cliente")
 const ClienteEmprestimo = require("../models/ClienteEmprestimo")
 
+function definirEmprestimo(renda, idade, estado) {
+
+    if (
+        renda > 3000 &&
+        renda <= 5000 &&
+        idade < 30 &&
+        estado === ""
+    ) {
+        return {
+            taxaDeJuro: 0.03,
+            tipo: "GARANTIA"
+        }
+    }
+
+    else if (renda <= 3000) {
+        return {
+            taxaDeJuro: 0.04,
+            tipo: "PESSOAL"
+        }
+    }
+
+    else if (renda >= 5000) {
+        return {
+            taxaDeJuro: 0.02,
+            tipo: "CONSIGNADO"
+        }
+    }
+
+    const error = new Error("Cliente não elegível para empréstimo")
+    error.statusCode = 400
+    throw error
+}
+
 async function criarEmprestimo(clientId, amount) {
+
     const cliente = await Cliente.findByPk(clientId)
 
     if (!cliente) {
@@ -14,45 +48,11 @@ async function criarEmprestimo(clientId, amount) {
     const idade = Number(cliente.idade)
     const estado = cliente.estado?.toUpperCase()
 
-    let taxaDeJuro
-    let tipo
-
-    // Empréstimo com garantia
-    if (
-        renda > 3000 &&
-        renda <= 5000 &&
-        idade < 30 &&
-        estado === ""
-    ) {
-        taxaDeJuro = 0.03
-        tipo = "GARANTIA"
-    }
-
-    // Empréstimo pessoal
-    else if (
-        renda <= 3000 ||
-        (
-            renda > 3000 &&
-            renda <= 5000 &&
-            idade < 30 &&
-            estado === ""
-        )
-    ) {
-        taxaDeJuro = 0.04
-        tipo = "PESSOAL"
-    }
-
-    // Empréstimo consignado
-    else if (renda >= 5000) {
-        taxaDeJuro = 0.02
-        tipo = "CONSIGNADO"
-    }
-
-    else {
-        const error = new Error("Cliente não elegível para empréstimo")
-        error.statusCode = 400
-        throw error
-    }
+    const { taxaDeJuro, tipo } = definirEmprestimo(
+        renda,
+        idade,
+        estado
+    )
 
     return await ClienteEmprestimo.create({
         clientId,
@@ -63,5 +63,6 @@ async function criarEmprestimo(clientId, amount) {
 }
 
 module.exports = {
-    criarEmprestimo
+    criarEmprestimo,
+    definirEmprestimo
 }
